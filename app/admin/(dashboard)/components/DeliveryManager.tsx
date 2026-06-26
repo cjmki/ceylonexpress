@@ -101,44 +101,23 @@ export function DeliveryManager() {
 
     const selectedDateObj = new Date(selectedDate)
     const dayOfWeek = selectedDateObj.toLocaleDateString('en-US', { weekday: 'long' })
-    const formattedDate = selectedDateObj.toLocaleDateString('en-US', { 
-      year: 'numeric', 
-      month: 'long', 
-      day: 'numeric' 
-    })
 
     let prompt = `Optimize Delivery Route for Ceylon Express\n\n`
-    prompt += `**Origin:** ${DELIVERY_ORIGIN}\n\n`
-    prompt += `**Delivery Date:** ${dayOfWeek}, ${formattedDate}\n`
-    prompt += `**Latest Arrival Time:** 2:00 PM (14:00)\n`
-    prompt += `**Transport Method:** Car\n\n`
+    prompt += `**Start Address:** ${DELIVERY_ORIGIN}\n\n`
+    prompt += `**Delivery Deadline:** 2:00 PM (14:00)\n\n`
     prompt += `**Deliveries:**\n\n`
 
     filteredOrders.forEach((order, index) => {
-      prompt += `${index + 1}. ${order.customer_name}\n`
+      prompt += `${index + 1}. Order #${order.id} - ${order.customer_name}\n`
       prompt += `   Address: ${order.delivery_address}\n`
       prompt += `   Time Window: ${formatTime(order.delivery_time)}\n`
       prompt += `   Phone: ${order.customer_phone}\n`
-      
-      // Add order items summary
-      const itemsSummary = order.order_items
-        .map(item => `${item.quantity}x ${item.menu_item_name}`)
-        .join(', ')
-      prompt += `   Items: ${itemsSummary}\n`
-      
       if (order.notes) {
         prompt += `   Notes: ${order.notes}\n`
       }
       prompt += `\n`
     })
 
-    prompt += `**Request:**\n`
-    prompt += `1. Determine the most fuel-efficient delivery route that minimizes total driving time\n`
-    prompt += `2. Calculate estimated arrival time at each stop (assuming 5 minutes per delivery)\n`
-    prompt += `3. Account for typical ${dayOfWeek} traffic in the Stockholm area\n`
-    prompt += `4. Specify the optimal departure time from origin to ensure all deliveries complete by 2:00 PM\n`
-    prompt += `5. Provide the total estimated driving time and distance\n`
-    prompt += `6. List the optimized route order with turn-by-turn sequence\n\n`
     prompt += `**Additional Constraints:**\n`
     prompt += `- All deliveries must be completed latest by 2:00 PM\n`
     prompt += `- Please account for 5 minutes unloading time at each stop\n`
